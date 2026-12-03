@@ -1,5 +1,7 @@
 # Architecture & Technical Stack
 
+[← Back to README](../README.md) · [Setup](./setup.md) · [Features](./features.md) · [User Guide](./user-guide.md)
+
 ## Table of Contents
 1. [CV Description](#cv-description)
 2. [System Overview](#system-overview)
@@ -13,11 +15,11 @@
 
 ---
 
-## Description
+## CV Description
 
 > Built a privacy-first AI web application using Python, Streamlit, InsightFace, and DeepFace with TensorFlow that detects faces in real-time photos, estimates age with a dual-model strategy (InsightFace buffalo_sc primary, six-backend DeepFace fallback), and computes a custom Look Score — deployed via GitHub Codespaces with zero persistent infrastructure.
 
-*(49 words — ready to paste into your CV)*
+*(49 words, ready to paste into a CV)*
 
 ---
 
@@ -61,8 +63,13 @@ DeepFace/
 ├── app.py                      # Entire application — UI + analysis logic (~253 lines)
 ├── requirements.txt            # Python dependencies
 ├── packages.txt                # System (apt) dependencies
-├── ARCHITECTURE.md             # This document
-├── README.md                   # Minimal project title only
+├── README.md                   # Documentation hub
+├── docs/
+│   ├── setup.md                # Install, config, testing, troubleshooting
+│   ├── architecture.md         # This document
+│   ├── features.md             # Functional specs and business logic
+│   ├── user-guide.md           # End-user workflows and FAQ
+│   └── assets/                 # Images and diagrams (currently empty)
 ├── .streamlit/
 │   └── config.toml             # Streamlit server & UI settings
 └── .devcontainer/
@@ -179,13 +186,7 @@ hideSidebarNav = true         # No multi-page navigation shown
 
 ### State Management
 
-Streamlit reruns the entire script on every user interaction. Three session state keys persist results across reruns:
-
-| Key | Type | Content |
-|---|---|---|
-| `analysis_results` | `List[Dict] \| None` | `[{age: int, look_score: float}, …]` |
-| `face_crops` | `List[np.ndarray]` | Cropped face regions as pixel arrays |
-| `show_balloons` | `bool` | One-shot flag for the celebration animation |
+Streamlit reruns the entire script on every user interaction. Results are persisted across reruns in `st.session_state` (`analysis_results`, `face_crops`, `show_balloons`); see [Features](./features.md#session-state) for the key table.
 
 ### Rendering Layer
 
@@ -268,13 +269,7 @@ Store in session_state → Render results → gc.collect()
 
 ### Look Score Formula
 
-```
-Look Score = min(10.0,  face_confidence × 7  +  positive_emotion × 3)
-
-  face_confidence   → detection confidence  [0.0 – 1.0]  (weight 70%)
-  positive_emotion  → (happy% + surprise%) ÷ 100  [0.0 – 1.0]  (weight 30%)
-  result capped at 10.0, rounded to 1 decimal place
-```
+`min(10.0, face_confidence × 7 + positive_emotion × 3)`, rounded to 1 decimal. Full definition in [Features](./features.md#look-score).
 
 ---
 
